@@ -12,4 +12,7 @@ int main() {
     bool rejected = false;
     try { (void)simulate(10, 0, 0.0, 1); } catch (const std::invalid_argument &) { rejected = true; }
     assert(rejected);
+    rejected = false;
+    try { (void)simulate(10000001, 100, 0.0, 1); } catch (const std::invalid_argument &) { rejected = true; }
+    assert(rejected);
 }
