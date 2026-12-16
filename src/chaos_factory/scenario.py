@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import math
 from pathlib import Path
 from typing import Any
 
@@ -25,9 +26,9 @@ def _number(value: Any, field: str, minimum: float, maximum: float | None = None
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         raise ScenarioError(f"{field} must be a number")
     result = float(value)
-    if result < minimum or (maximum is not None and result > maximum):
+    if not math.isfinite(result) or result < minimum or (maximum is not None and result > maximum):
         limit = f" and <= {maximum}" if maximum is not None else ""
-        raise ScenarioError(f"{field} must be >= {minimum}{limit}")
+        raise ScenarioError(f"{field} must be finite, >= {minimum}{limit}")
     return result
 
 
@@ -71,7 +72,7 @@ def parse_scenario(data: Any) -> Scenario:
         }:
             raise ScenarioError(f"{label} must contain kind, start_second, end_second, value")
         kind = item["kind"]
-        if kind not in _ALLOWED_FAULTS:
+        if not isinstance(kind, str) or kind not in _ALLOWED_FAULTS:
             raise ScenarioError(f"{label}.kind must be one of {sorted(_ALLOWED_FAULTS)}")
         start = _integer(item["start_second"], f"{label}.start_second", 0)
         end = _integer(item["end_second"], f"{label}.end_second", 1)
