@@ -5,9 +5,9 @@ from __future__ import annotations
 import json
 import math
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
-from chaos_factory.models import Fault, Scenario, ServiceConfig
+from chaos_factory.models import Fault, FaultKind, Scenario, ServiceConfig
 
 _ALLOWED_FAULTS = {"latency", "request_loss", "capacity"}
 
@@ -90,7 +90,7 @@ def parse_scenario(data: Any) -> Scenario:
             value = _number(item["value"], f"{label}.value", 0, 60_000)
         else:
             value = _number(item["value"], f"{label}.value", 0.01, 1)
-        faults.append(Fault(kind, start, end, value))
+        faults.append(Fault(cast(FaultKind, kind), start, end, value))
 
     return Scenario(name.strip(), duration, rate, service, tuple(faults))
 
