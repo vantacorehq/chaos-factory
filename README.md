@@ -4,7 +4,7 @@
 
 **A polyglot resilience engineering lab. Deterministic experiments. Reproducible telemetry.**
 
-CHAOS FACTORY is a local-first chaos engineering platform built from six cooperating language modules. It models bounded faults against a simulated service, measures the resulting behavior, and produces replayable JSON reports.
+CHAOS FACTORY is a local-first chaos engineering platform built from six language-specific modules covering the same resilience-testing domain. It models bounded faults against a simulated service, measures the resulting behavior, and produces replayable JSON reports.
 
 > **Safety boundary:** this release is simulation-only. It does not inject faults into external hosts, production systems, arbitrary processes, or networks.
 
@@ -14,12 +14,12 @@ CHAOS FACTORY is a local-first chaos engineering platform built from six coopera
 | --- | --- | --- |
 | Rust | `crates/experiment-core` | Deterministic random stream, experiment windows, bounded capacity primitives |
 | C | `native/c` | Low-level bounded queue model with explicit admission and rejection accounting |
-| C++ | `native/cpp` | Seeded workload simulator and JSON-lines-compatible CLI output |
+| C++ | `native/cpp` | Seeded bounded workload simulator with JSON CLI output |
 | Go | `go/telemetry` | Strict telemetry decoding, invariant validation, aggregate metrics |
 | Python | `src/chaos_factory` | Scenario validation, experiment orchestration, report persistence, replay, CLI |
 | TypeScript | `web` | Browser-based report viewer with schema and consistency checks |
 
-The modules have distinct, testable responsibilities; they are not language-labelled placeholders. GitHub Linguist classification is configured in [`.gitattributes`](.gitattributes). View the detected language breakdown on the [Languages page](https://github.com/VantaCoreHQ/chaos-factory/languages).
+The modules have distinct, testable responsibilities; they are not language-labelled placeholders. Python is the end-to-end scenario runner. Go and TypeScript consume its report format. Rust, C, and C++ provide independently executable deterministic primitives and bounded simulation models; they are not presented as runtime dependencies of the Python engine. GitHub Linguist classification is configured in [`.gitattributes`](.gitattributes). View the detected language breakdown on the [Languages page](https://github.com/VantaCoreHQ/chaos-factory/languages).
 
 ```mermaid
 flowchart LR
@@ -27,9 +27,9 @@ flowchart LR
     B --> C[Replayable report JSON]
     C --> D[Go telemetry validator]
     C --> E[TypeScript browser console]
-    F[Rust deterministic primitives] --> B
-    G[C bounded queue model] --> B
-    H[C++ workload simulator] --> B
+    F[Rust deterministic primitives CLI]
+    G[C bounded queue CLI]
+    H[C++ workload simulator CLI]
 ```
 
 ## Python engine quick start
