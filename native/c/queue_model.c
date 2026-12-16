@@ -1,4 +1,5 @@
 #include "queue_model.h"
+#include <stdint.h>
 
 int cf_queue_init(cf_queue *queue, size_t capacity) {
     if (queue == NULL || capacity == 0) return -1;
@@ -15,6 +16,10 @@ size_t cf_queue_push(cf_queue *queue, size_t incoming) {
     if (!cf_queue_is_valid(queue)) return 0;
     available = queue->capacity - queue->queued;
     accepted = incoming < available ? incoming : available;
+    if (accepted > SIZE_MAX - queue->accepted_total ||
+        incoming - accepted > SIZE_MAX - queue->rejected_total) {
+        return 0;
+    }
     queue->queued += accepted;
     queue->accepted_total += accepted;
     queue->rejected_total += incoming - accepted;
