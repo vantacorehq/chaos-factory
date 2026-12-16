@@ -42,7 +42,10 @@ export function parseReport(input: unknown): ExperimentReport {
   if (!Array.isArray(input.samples) || !Array.isArray(input.events)) {
     throw new Error("Report samples and events must be arrays");
   }
-  if (input.total_accepted + input.total_dropped !== input.total_offered) {
+  const totalOffered = input.total_offered as number;
+  const totalAccepted = input.total_accepted as number;
+  const totalDropped = input.total_dropped as number;
+  if (totalAccepted + totalDropped !== totalOffered) {
     throw new Error("Report request totals are inconsistent");
   }
 
@@ -55,11 +58,16 @@ export function parseReport(input: unknown): ExperimentReport {
         throw new Error(`Invalid sample ${index} field: ${key}`);
       }
     }
-    if (raw.second <= previousSecond || raw.offered < 0 || raw.accepted < 0 ||
-        raw.dropped < 0 || raw.accepted + raw.dropped !== raw.offered || raw.latency_ms < 0) {
+    const second = raw.second as number;
+    const offered = raw.offered as number;
+    const accepted = raw.accepted as number;
+    const dropped = raw.dropped as number;
+    const latency = raw.latency_ms as number;
+    if (second <= previousSecond || offered < 0 || accepted < 0 ||
+        dropped < 0 || accepted + dropped !== offered || latency < 0) {
       throw new Error(`Sample ${index} violates telemetry invariants`);
     }
-    previousSecond = raw.second;
+    previousSecond = second;
   }
   return input as unknown as ExperimentReport;
 }
