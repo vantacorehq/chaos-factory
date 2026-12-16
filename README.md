@@ -34,6 +34,7 @@ Windows PowerShell activation: `.venv\\Scripts\\Activate.ps1`.
 
 - `make check` installs Python/TypeScript dependencies, then runs every language's tests and build checks.
 - `make demo` runs each executable and sends a real Python-generated report through the Go telemetry validator.
+- `make web` builds the browser viewer and serves it at `http://localhost:8000`.
 
 ## Run one component
 
