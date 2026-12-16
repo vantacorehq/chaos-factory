@@ -41,6 +41,7 @@ On Windows PowerShell, activate with `.venv\\Scripts\\Activate.ps1`.
 
 ```bash
 cargo test --manifest-path crates/experiment-core/Cargo.toml
+cargo run --manifest-path crates/experiment-core/Cargo.toml -- 30 5 15 42
 ```
 
 ### C — bounded queue/resource model
@@ -49,6 +50,7 @@ cargo test --manifest-path crates/experiment-core/Cargo.toml
 cmake -S native/c -B build/c
 cmake --build build/c
 ctest --test-dir build/c --output-on-failure
+./build/c/cf-queue 5 8 3
 ```
 
 ### C++ — deterministic workload simulator
@@ -80,6 +82,10 @@ npm test
 ```
 
 Serve the `web/` directory with any static HTTP server and open `index.html`. Choose a report JSON file; parsing happens locally in the browser and the file is not uploaded.
+
+### Rust CLI output
+
+The Rust executable validates a bounded experiment window and emits deterministic seeded draws as JSON. The C executable models queue admission and draining, returning accepted, rejected, drained, and remaining counts. Both are runnable locally and covered by CI.
 
 ## Python scenario format
 
