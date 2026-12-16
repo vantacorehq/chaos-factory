@@ -21,25 +21,47 @@ export interface ExperimentReport {
   events: Array<{ second: number; kind: string; value: number }>;
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
 export function parseReport(input: unknown): ExperimentReport {
-  if (typeof input !== "object" || input === null) throw new Error("Report must be a JSON object");
-  const report = input as Partial<ExperimentReport>;
-  if (report.schema_version !== 1) throw new Error("Unsupported report schema version");
-  if (!report.scenario || typeof report.scenario.name !== "string") throw new Error("Missing scenario name");
+  if (!isRecord(input)) throw new Error("Report must be a JSON object");
+  if (input.schema_version !== 1) throw new Error("Unsupported report schema version");
+  if (!isRecord(input.scenario) || typeof input.scenario.name !== "string") {
+    throw new Error("Missing scenario name");
+  }
+
   const numeric = ["seed", "total_offered", "total_accepted", "total_dropped",
     "availability", "mean_latency_ms", "p95_latency_ms", "resilience_score"] as const;
   for (const key of numeric) {
-    if (typeof report[key] !== "number" || !Number.isFinite(report[key])) {
+    if (typeof input[key] !== "number" || !Number.isFinite(input[key])) {
       throw new Error(`Invalid report field: ${key}`);
     }
   }
-  if (!Array.isArray(report.samples) || !Array.isArray(report.events)) {
+  if (!Array.isArray(input.samples) || !Array.isArray(input.events)) {
     throw new Error("Report samples and events must be arrays");
   }
-  if (report.total_accepted! + report.total_dropped! !== report.total_offered!) {
+  if (input.total_accepted + input.total_dropped !== input.total_offered) {
     throw new Error("Report request totals are inconsistent");
   }
-  return report as ExperimentReport;
+
+  let previousSecond = -1;
+  for (const [index, raw] of input.samples.entries()) {
+    if (!isRecord(raw)) throw new Error(`Invalid sample at index ${index}`);
+    const values = ["second", "offered", "accepted", "dropped", "latency_ms"] as const;
+    for (const key of values) {
+      if (typeof raw[key] !== "number" || !Number.isFinite(raw[key])) {
+        throw new Error(`Invalid sample ${index} field: ${key}`);
+      }
+    }
+    if (raw.second <= previousSecond || raw.offered < 0 || raw.accepted < 0 ||
+        raw.dropped < 0 || raw.accepted + raw.dropped !== raw.offered || raw.latency_ms < 0) {
+      throw new Error(`Sample ${index} violates telemetry invariants`);
+    }
+    previousSecond = raw.second;
+  }
+  return input as unknown as ExperimentReport;
 }
 
 export function renderReport(report: ExperimentReport, root: HTMLElement): void {
