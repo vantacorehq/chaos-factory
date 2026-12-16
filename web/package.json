@@ -1,0 +1,13 @@
+{
+  "name": "@vantacore/chaos-factory-console",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Browser report viewer for CHAOS FACTORY experiment JSON",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "tsc"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.3"
+  }
+}
