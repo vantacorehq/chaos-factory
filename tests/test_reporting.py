@@ -50,7 +50,12 @@ def test_rejects_totals_that_do_not_match_samples() -> None:
 
 
 def test_rejects_tampered_fault_events() -> None:
-    data = {**DATA, "faults": [{"kind": "latency", "start_second": 0, "end_second": 1, "value": 20}]}
+    data = {
+        **DATA,
+        "faults": [
+            {"kind": "latency", "start_second": 0, "end_second": 1, "value": 20}
+        ],
+    }
     report = run_experiment(parse_scenario(data), 7).to_dict()
     report["events"] = []
     with pytest.raises(ValueError, match="fault events"):
