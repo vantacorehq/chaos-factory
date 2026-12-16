@@ -27,7 +27,13 @@ pub struct DeterministicRng {
 
 impl DeterministicRng {
     pub fn new(seed: u64) -> Self {
-        Self { state: if seed == 0 { 0x9E37_79B9_7F4A_7C15 } else { seed } }
+        Self {
+            state: if seed == 0 {
+                0x9E37_79B9_7F4A_7C15
+            } else {
+                seed
+            },
+        }
     }
 
     pub fn next_u64(&mut self) -> u64 {
@@ -67,12 +73,18 @@ mod tests {
 
     #[test]
     fn distinct_seeds_diverge() {
-        assert_ne!(DeterministicRng::new(1).next_u64(), DeterministicRng::new(2).next_u64());
+        assert_ne!(
+            DeterministicRng::new(1).next_u64(),
+            DeterministicRng::new(2).next_u64()
+        );
     }
 
     #[test]
     fn window_is_half_open() {
-        let window = Window { start_second: 3, end_second: 7 };
+        let window = Window {
+            start_second: 3,
+            end_second: 7,
+        };
         assert!(!window.contains(2));
         assert!(window.contains(3));
         assert!(window.contains(6));
