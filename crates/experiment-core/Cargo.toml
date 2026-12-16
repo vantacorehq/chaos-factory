@@ -1,0 +1,9 @@
+[package]
+name = "experiment-core"
+version = "0.1.0"
+edition = "2021"
+description = "Deterministic experiment primitives for CHAOS FACTORY"
+
+[lib]
+name = "experiment_core"
+path = "src/lib.rs"
