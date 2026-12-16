@@ -14,15 +14,24 @@ fn run() -> Result<(), String> {
     if duration == 0 || duration > 3600 {
         return Err("DURATION must be between 1 and 3600".into());
     }
-    let window = Window { start_second: start, end_second: end };
+    let window = Window {
+        start_second: start,
+        end_second: end,
+    };
     window.validate(duration).map_err(str::to_owned)?;
     let mut rng = DeterministicRng::new(seed);
     let draws: Vec<f64> = (0..5).map(|_| rng.unit_f64()).collect();
     let effective_capacity = apply_capacity(100, 0.75).map_err(str::to_owned)?;
     println!(
         "{{\"duration_seconds\":{},\"window_active_at_start\":{},\"effective_capacity\":{},\"seeded_draws\":[{:.8},{:.8},{:.8},{:.8},{:.8}]}}",
-        duration, window.contains(start), effective_capacity,
-        draws[0], draws[1], draws[2], draws[3], draws[4]
+        duration,
+        window.contains(start),
+        effective_capacity,
+        draws[0],
+        draws[1],
+        draws[2],
+        draws[3],
+        draws[4]
     );
     Ok(())
 }
