@@ -1,106 +1,117 @@
 # CHAOS FACTORY
 
-**Deterministic resilience experiments. Reproducible failures. Measurable recovery.**
+**A polyglot resilience engineering lab. Deterministic experiments. Reproducible telemetry.**
 
-CHAOS FACTORY is a local-first chaos engineering laboratory. It runs bounded fault experiments against an in-process service model, records telemetry, scores resilience, and produces replayable JSON reports.
+CHAOS FACTORY is a local-first chaos engineering platform built from six cooperating language modules. It models bounded faults against a simulated service, measures the resulting behavior, and produces replayable JSON reports.
 
-> The initial release is deliberately simulation-only: experiments never target external hosts, production services, or arbitrary processes.
+> **Safety boundary:** this release is simulation-only. It does not inject faults into external hosts, production systems, arbitrary processes, or networks.
 
-## What it does
+## Architecture
 
-- **Deterministic experiments** — the same scenario and seed produce the same event stream.
-- **Fault injection** — controlled latency, request loss, and capacity pressure in a local service model.
-- **Resilience scoring** — availability, successful throughput, latency percentiles, and recovery state.
-- **Replay** — persist a run and reproduce it from its scenario and seed.
-- **Machine-readable reports** — stable JSON output for CI and further analysis.
-- **Strict validation** — invalid rates, durations, and scenario values fail before a run starts.
+| Language | Module | Responsibility |
+| --- | --- | --- |
+| Rust | `crates/experiment-core` | Deterministic random stream, experiment windows, bounded capacity primitives |
+| C | `native/c` | Low-level bounded queue model with explicit admission and rejection accounting |
+| C++ | `native/cpp` | Seeded workload simulator and JSON-lines-compatible CLI output |
+| Go | `go/telemetry` | Strict telemetry decoding, invariant validation, aggregate metrics |
+| Python | `src/chaos_factory` | Scenario validation, experiment orchestration, report persistence, replay, CLI |
+| TypeScript | `web` | Browser-based report viewer with schema and consistency checks |
 
-## Quick start
+The modules have distinct, testable responsibilities; they are not language-labelled placeholders.
 
-Requires Python 3.11 or newer.
+## Python engine quick start
+
+Requires Python 3.11+.
 
 ```bash
 python -m venv .venv
-# Linux/macOS
 source .venv/bin/activate
-# Windows PowerShell
-.venv\Scripts\Activate.ps1
-
 python -m pip install -e ".[dev]"
-chaos-factory run examples/baseline.json --seed 42 --output run.json
-chaos-factory replay run.json
+chaos-factory validate examples/degraded-checkout.json
+chaos-factory run examples/degraded-checkout.json --seed 42 --output run.json
 chaos-factory inspect run.json
+chaos-factory replay run.json --output replay.json
 ```
 
-No network access or external service is required.
+On Windows PowerShell, activate with `.venv\\Scripts\\Activate.ps1`.
 
-## Example scenario
+## Run each language module
+
+### Rust — deterministic experiment primitives
+
+```bash
+cargo test --manifest-path crates/experiment-core/Cargo.toml
+```
+
+### C — bounded queue/resource model
+
+```bash
+cmake -S native/c -B build/c
+cmake --build build/c
+ctest --test-dir build/c --output-on-failure
+```
+
+### C++ — deterministic workload simulator
+
+```bash
+cmake -S native/cpp -B build/cpp
+cmake --build build/cpp
+ctest --test-dir build/cpp --output-on-failure
+./build/cpp/cf-workload 1000 800 0.05 42
+```
+
+The CLI prints a JSON result containing offered, accepted, and dropped request counts.
+
+### Go — telemetry validation and aggregation
+
+```bash
+cd go/telemetry
+go test -race -cover ./...
+```
+
+### TypeScript — report console
+
+```bash
+cd web
+npm install
+npm run typecheck
+npm run build
+```
+
+Serve the `web/` directory with any static HTTP server and open `index.html`. Choose a report JSON file; parsing happens locally in the browser and the file is not uploaded.
+
+## Python scenario format
 
 ```json
 {
   "name": "checkout-under-pressure",
-  "duration_seconds": 20,
-  "request_rate_per_second": 25,
+  "duration_seconds": 30,
+  "request_rate_per_second": 40,
   "service": {
-    "capacity_per_second": 30,
-    "base_latency_ms": 35
+    "capacity_per_second": 36,
+    "base_latency_ms": 42
   },
   "faults": [
-    {
-      "kind": "latency",
-      "start_second": 5,
-      "end_second": 12,
-      "value": 120
-    },
-    {
-      "kind": "request_loss",
-      "start_second": 8,
-      "end_second": 14,
-      "value": 0.08
-    }
+    { "kind": "latency", "start_second": 5, "end_second": 15, "value": 110 },
+    { "kind": "request_loss", "start_second": 10, "end_second": 20, "value": 0.06 },
+    { "kind": "capacity", "start_second": 14, "end_second": 23, "value": 0.55 }
   ]
 }
 ```
 
-## CLI
+Supported fault kinds are `latency` (additional milliseconds), `request_loss` (probability from 0 to 1), and `capacity` (capacity multiplier from 0.01 to 1). Time windows are half-open: start is included, end is excluded.
 
-| Command | Purpose |
-| --- | --- |
-| `run SCENARIO` | Execute a deterministic local experiment |
-| `replay REPORT` | Re-run using the saved scenario and seed |
-| `inspect REPORT` | Print a concise report summary |
-| `validate SCENARIO` | Validate scenario structure without running it |
+## Quality gates
 
-Use `--help` on the root command or any subcommand for all options.
-
-## Experiment model
-
-Each simulated second generates a bounded number of requests. The engine applies the active fault schedule, models service capacity and latency, and records outcomes. A seeded pseudo-random generator makes request loss reproducible. No sockets, shell commands, remote agents, or host-level fault controls are used.
-
-## Development
-
-```bash
-python -m pip install -e ".[dev]"
-pytest
-ruff check .
-ruff format --check .
-mypy src
-```
-
-## Project layout
-
-- `src/chaos_factory/` — scenario validation, simulation, reporting, replay, CLI.
-- `tests/` — unit and end-to-end tests.
-- `examples/` — runnable experiment definitions.
-- `.github/workflows/ci.yml` — lint, type-check, and test pipeline.
+GitHub Actions tests Python across 3.11–3.13 and separately compiles/tests Rust, Go, C, C++, and TypeScript. The CI workflow is the source of truth for supported build checks.
 
 ## Design principles
 
 1. Safe by default: simulation-only execution.
-2. Reproducible: scenario + seed define the experiment.
-3. Observable: every run emits structured metrics and events.
-4. Strict: malformed inputs are rejected, not silently repaired.
-5. Small core: no runtime service dependencies.
+2. Reproducible: scenario and seed define a run.
+3. Observable: reports contain samples, events, and aggregate metrics.
+4. Strict: malformed input and inconsistent telemetry are rejected.
+5. Modular: each language component owns a clear engineering responsibility.
 
 ## License
 
