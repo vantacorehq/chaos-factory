@@ -54,7 +54,11 @@ def validate_report(report: Any) -> dict[str, Any]:
         if isinstance(value, bool) or not isinstance(value, (int, float)):
             raise ValueError(f"report {field} must be numeric")
         result = float(value)
-        if not math.isfinite(result) or result < minimum or (maximum is not None and result > maximum):
+        if (
+            not math.isfinite(result)
+            or result < minimum
+            or (maximum is not None and result > maximum)
+        ):
             raise ValueError(f"report {field} is outside supported bounds")
         return result
 
@@ -87,10 +91,18 @@ def validate_report(report: Any) -> dict[str, Any]:
             if isinstance(value, bool) or not isinstance(value, int) or value < 0:
                 raise ValueError(f"sample {index} {field} must be a non-negative integer")
             sample_totals[field] += value
-        if sample["accepted"] > sample["offered"] or sample["dropped"] != sample["offered"] - sample["accepted"]:
+        if (
+            sample["accepted"] > sample["offered"]
+            or sample["dropped"] != sample["offered"] - sample["accepted"]
+        ):
             raise ValueError(f"sample {index} violates request-count invariants")
         latency = sample["latency_ms"]
-        if isinstance(latency, bool) or not isinstance(latency, (int, float)) or not math.isfinite(latency) or latency < 0:
+        if (
+            isinstance(latency, bool)
+            or not isinstance(latency, (int, float))
+            or not math.isfinite(latency)
+            or latency < 0
+        ):
             raise ValueError(f"sample {index} latency_ms is invalid")
         if sample["accepted"]:
             weighted_latency.append((float(latency), sample["accepted"]))
@@ -134,7 +146,11 @@ def validate_report(report: Any) -> dict[str, Any]:
         second, kind, value = event["second"], event["kind"], event["value"]
         if isinstance(second, bool) or not isinstance(second, int) or not isinstance(kind, str):
             raise ValueError(f"event {index} has invalid fields")
-        if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):
+        if (
+            isinstance(value, bool)
+            or not isinstance(value, (int, float))
+            or not math.isfinite(value)
+        ):
             raise ValueError(f"event {index} has an invalid value")
         actual_events[(second, kind, float(value))] += 1
     if actual_events != expected_events:
