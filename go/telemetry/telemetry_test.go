@@ -30,3 +30,15 @@ func TestRejectsMalformedJSON(t *testing.T) {
 	_, err := Decode([]byte(strings.TrimSpace("[{")))
 	if err == nil { t.Fatal("expected JSON error") }
 }
+
+func TestRejectsMissingAndUnknownFields(t *testing.T) {
+	_, err := Decode([]byte(`[{"second":0,"offered":1,"accepted":1,"dropped":0}]`))
+	if err == nil { t.Fatal("expected missing field error") }
+	_, err = Decode([]byte(`[{"second":0,"offered":1,"accepted":1,"dropped":0,"latency_ms":1,"extra":true}]`))
+	if err == nil { t.Fatal("expected unknown field error") }
+}
+
+func TestRejectsTrailingJSON(t *testing.T) {
+	_, err := Decode([]byte(`[{"second":0,"offered":1,"accepted":1,"dropped":0,"latency_ms":1}] {}`))
+	if err == nil { t.Fatal("expected trailing JSON error") }
+}
