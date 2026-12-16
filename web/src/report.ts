@@ -34,7 +34,7 @@ function finiteNumber(value: unknown, field: string): number {
 
 function safeInteger(value: unknown, field: string): number {
   const number = finiteNumber(value, field);
-  if (!Number.isSafeInteger(number)) throw new Error(`Invalid integer field: ${field}`);
+  if (!Number.isSafeInteger(number)) throw new Error(`Field ${field} must be a safe integer`);
   return number;
 }
 
