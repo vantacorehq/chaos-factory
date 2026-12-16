@@ -32,10 +32,13 @@ def validate_report(report: Any) -> dict[str, Any]:
     missing = required - report.keys()
     if missing:
         raise ValueError(f"report is missing fields: {sorted(missing)}")
-    if report["schema_version"] != 1:
+    if isinstance(report["schema_version"], bool) or report["schema_version"] != 1:
         raise ValueError("unsupported report schema_version")
 
-    scenario = parse_scenario(report["scenario"])
+    scenario_data = report["scenario"]
+    if isinstance(scenario_data, dict) and isinstance(scenario_data.get("faults"), tuple):
+        scenario_data = {**scenario_data, "faults": list(scenario_data["faults"])}
+    scenario = parse_scenario(scenario_data)
     seed = report["seed"]
     if isinstance(seed, bool) or not isinstance(seed, int) or not -(2**63) <= seed < 2**63:
         raise ValueError("report seed must be a signed 64-bit integer")
@@ -74,7 +77,7 @@ def validate_report(report: Any) -> dict[str, Any]:
     number("resilience_score", 0.0, 100.0)
 
     samples = report["samples"]
-    if not isinstance(samples, list) or len(samples) != scenario.duration_seconds:
+    if not isinstance(samples, (list, tuple)) or len(samples) != scenario.duration_seconds:
         raise ValueError("report samples must contain one entry per scenario second")
 
     sample_totals = {"offered": 0, "accepted": 0, "dropped": 0}
@@ -131,7 +134,7 @@ def validate_report(report: Any) -> dict[str, Any]:
         raise ValueError("report p95 latency does not match per-second samples")
 
     events = report["events"]
-    if not isinstance(events, list):
+    if not isinstance(events, (list, tuple)):
         raise ValueError("report events must be an array")
     expected_events = Counter(
         (second, fault.kind, fault.value)
