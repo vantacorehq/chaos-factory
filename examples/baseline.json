@@ -1,0 +1,10 @@
+{
+  "name": "baseline-service",
+  "duration_seconds": 20,
+  "request_rate_per_second": 25,
+  "service": {
+    "capacity_per_second": 30,
+    "base_latency_ms": 35
+  },
+  "faults": []
+}
