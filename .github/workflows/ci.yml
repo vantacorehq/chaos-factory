@@ -81,6 +81,6 @@ jobs:
       - name: Type check
         working-directory: web
         run: npm run typecheck
-      - name: Build viewer
+      - name: Test report parser and build viewer
         working-directory: web
-        run: npm run build
+        run: npm test
