@@ -12,7 +12,9 @@ func TestDecodeAndAggregate(t *testing.T) {
 		t.Fatal(err)
 	}
 	got, err := Aggregate(samples)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	if got.Offered != 20 || got.Accepted != 18 || got.Dropped != 2 {
 		t.Fatalf("unexpected totals: %+v", got)
 	}
