@@ -37,6 +37,11 @@ check-typescript:
 	cd web && $(NPM) install --no-audit --no-fund
 	cd web && $(NPM) test
 
+web:
+	cd web && $(NPM) install --no-audit --no-fund
+	cd web && $(NPM) run build
+	cd web && $(PYTHON) -m http.server 8000
+
 demo:
 	mkdir -p build
 	$(PYTHON) -m pip install -e .
