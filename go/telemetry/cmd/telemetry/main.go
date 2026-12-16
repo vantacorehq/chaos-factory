@@ -8,10 +8,6 @@ import (
 	"github.com/VantaCoreHQ/chaos-factory/go/telemetry"
 )
 
-type reportEnvelope struct {
-	Samples json.RawMessage `json:"samples"`
-}
-
 func main() {
 	if len(os.Args) != 2 {
 		fmt.Fprintln(os.Stderr, "usage: cf-telemetry REPORT.json")
@@ -28,15 +24,7 @@ func run(path string) error {
 	if err != nil {
 		return fmt.Errorf("read report: %w", err)
 	}
-	var envelope reportEnvelope
-	if err := json.Unmarshal(data, &envelope); err != nil {
-		return fmt.Errorf("decode report: %w", err)
-	}
-	samples, err := telemetry.Decode(envelope.Samples)
-	if err != nil {
-		return err
-	}
-	summary, err := telemetry.Aggregate(samples)
+	summary, err := telemetry.DecodeReport(data)
 	if err != nil {
 		return err
 	}
