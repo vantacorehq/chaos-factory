@@ -66,7 +66,7 @@ func Decode(data []byte) ([]Sample, error) {
 		}
 		if sample.Second < 0 || sample.Offered < 0 || sample.Accepted < 0 ||
 			sample.Dropped < 0 || sample.Accepted > sample.Offered ||
-			sample.Accepted+sample.Dropped != sample.Offered ||
+			sample.Dropped != sample.Offered-sample.Accepted ||
 			math.IsNaN(sample.LatencyMS) || math.IsInf(sample.LatencyMS, 0) ||
 			sample.LatencyMS < 0 {
 			return nil, fmt.Errorf("sample %d violates telemetry invariants", i)
