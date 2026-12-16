@@ -3,7 +3,7 @@ import json
 import pytest
 
 from chaos_factory.engine import run_experiment
-from chaos_factory.reporting import format_summary, load_report, save_report
+from chaos_factory.reporting import format_summary, load_report, save_report, validate_report
 from chaos_factory.scenario import parse_scenario
 
 DATA = {
@@ -13,6 +13,10 @@ DATA = {
     "service": {"capacity_per_second": 5, "base_latency_ms": 10},
     "faults": [],
 }
+
+
+def make_report() -> dict:
+    return run_experiment(parse_scenario(DATA), 7).to_dict()
 
 
 def test_report_round_trip(tmp_path) -> None:
@@ -36,3 +40,32 @@ def test_report_is_valid_json(tmp_path) -> None:
     path = tmp_path / "report.json"
     save_report(run_experiment(parse_scenario(DATA), 1), path)
     assert isinstance(json.loads(path.read_text(encoding="utf-8")), dict)
+
+
+def test_rejects_totals_that_do_not_match_samples() -> None:
+    report = make_report()
+    report["total_accepted"] -= 1
+    with pytest.raises(ValueError, match="inconsistent|do not match"):
+        validate_report(report)
+
+
+def test_rejects_tampered_fault_events() -> None:
+    data = {**DATA, "faults": [{"kind": "latency", "start_second": 0, "end_second": 1, "value": 20}]}
+    report = run_experiment(parse_scenario(data), 7).to_dict()
+    report["events"] = []
+    with pytest.raises(ValueError, match="fault events"):
+        validate_report(report)
+
+
+def test_rejects_non_finite_metrics() -> None:
+    report = make_report()
+    report["mean_latency_ms"] = float("nan")
+    with pytest.raises(ValueError, match="outside supported bounds"):
+        validate_report(report)
+
+
+def test_rejects_wrong_sample_duration() -> None:
+    report = make_report()
+    report["samples"].pop()
+    with pytest.raises(ValueError, match="one entry per scenario second"):
+        validate_report(report)
