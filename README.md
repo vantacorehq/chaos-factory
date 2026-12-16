@@ -60,13 +60,14 @@ ctest --test-dir build/cpp --output-on-failure
 ./build/cpp/cf-workload 1000 800 0.05 42
 ```
 
-The CLI prints a JSON result containing offered, accepted, and dropped request counts.
+The CLI prints a JSON result containing offered, accepted, and dropped request counts. The Go telemetry command reads a Python engine report and independently validates and aggregates its per-second samples.
 
 ### Go — telemetry validation and aggregation
 
 ```bash
 cd go/telemetry
 go test -race -cover ./...
+go run ./cmd/telemetry ../../run.json
 ```
 
 ### TypeScript — report console
@@ -75,7 +76,7 @@ go test -race -cover ./...
 cd web
 npm install
 npm run typecheck
-npm run build
+npm test
 ```
 
 Serve the `web/` directory with any static HTTP server and open `index.html`. Choose a report JSON file; parsing happens locally in the browser and the file is not uploaded.
