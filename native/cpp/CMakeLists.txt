@@ -1,0 +1,8 @@
+cmake_minimum_required(VERSION 3.16)
+project(chaos_factory_workload CXX)
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+add_executable(cf-workload workload.cpp)
+add_executable(test-workload test_workload.cpp)
+enable_testing()
+add_test(NAME workload_model COMMAND test-workload)
