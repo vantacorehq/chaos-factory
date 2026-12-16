@@ -55,7 +55,8 @@ def parse_scenario(data: Any) -> Scenario:
 
     service_data = data["service"]
     if not isinstance(service_data, dict) or set(service_data) != {
-        "capacity_per_second", "base_latency_ms"
+        "capacity_per_second",
+        "base_latency_ms",
     }:
         raise ScenarioError("service must contain capacity_per_second and base_latency_ms")
     service = ServiceConfig(
@@ -70,7 +71,10 @@ def parse_scenario(data: Any) -> Scenario:
     for index, item in enumerate(raw_faults):
         label = f"faults[{index}]"
         if not isinstance(item, dict) or set(item) != {
-            "kind", "start_second", "end_second", "value"
+            "kind",
+            "start_second",
+            "end_second",
+            "value",
         }:
             raise ScenarioError(f"{label} must contain kind, start_second, end_second, value")
         kind = item["kind"]
