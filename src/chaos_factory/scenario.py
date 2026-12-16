@@ -39,7 +39,7 @@ def parse_scenario(data: Any) -> Scenario:
     missing = required - data.keys()
     extra = data.keys() - required
     if missing or extra:
-        raise ScenarioError(f"scenario keys mismatch; missing={sorted(missing)}, extra={sorted(extra)}")
+        raise ScenarioError(\n            f"scenario keys mismatch; missing={sorted(missing)}, extra={sorted(extra)}"\n        )
 
     name = data["name"]
     if not isinstance(name, str) or not name.strip() or len(name) > 80:
