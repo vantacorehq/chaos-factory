@@ -111,3 +111,44 @@ func Aggregate(samples []Sample) (Summary, error) {
 	}
 	return result, nil
 }
+
+type reportEnvelope struct {
+	SchemaVersion int             `json:"schema_version"`
+	TotalOffered  int             `json:"total_offered"`
+	TotalAccepted int             `json:"total_accepted"`
+	TotalDropped  int             `json:"total_dropped"`
+	Availability  float64         `json:"availability"`
+	Samples       json.RawMessage `json:"samples"`
+}
+
+// DecodeReport validates the complete report envelope against its telemetry.
+func DecodeReport(data []byte) (Summary, error) {
+	var report reportEnvelope
+	if err := json.Unmarshal(data, &report); err != nil {
+		return Summary{}, fmt.Errorf("decode report: %w", err)
+	}
+	if report.SchemaVersion != 1 {
+		return Summary{}, fmt.Errorf("unsupported report schema version %d", report.SchemaVersion)
+	}
+	samples, err := Decode(report.Samples)
+	if err != nil {
+		return Summary{}, err
+	}
+	summary, err := Aggregate(samples)
+	if err != nil {
+		return Summary{}, err
+	}
+	if report.TotalOffered != summary.Offered ||
+		report.TotalAccepted != summary.Accepted ||
+		report.TotalDropped != summary.Dropped {
+		return Summary{}, errors.New("report totals do not match per-second telemetry")
+	}
+	if math.IsNaN(report.Availability) || math.IsInf(report.Availability, 0) ||
+		report.Availability < 0 || report.Availability > 1 {
+		return Summary{}, errors.New("report availability is outside supported range")
+	}
+	if math.Abs(report.Availability-summary.Availability) > 0.00001 {
+		return Summary{}, errors.New("report availability does not match per-second telemetry")
+	}
+	return summary, nil
+}
