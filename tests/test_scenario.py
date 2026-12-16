@@ -1,3 +1,5 @@
+import math
+
 import pytest
 
 from chaos_factory.scenario import ScenarioError, parse_scenario
@@ -42,4 +44,22 @@ def test_reject_loss_rate_above_one() -> None:
         "kind": "request_loss", "start_second": 0, "end_second": 2, "value": 1.1
     }]}
     with pytest.raises(ScenarioError):
+        parse_scenario(data)
+
+
+@pytest.mark.parametrize("value", [math.nan, math.inf, -math.inf])
+def test_reject_non_finite_latency(value: float) -> None:
+    data = {
+        **VALID,
+        "service": {"capacity_per_second": 12, "base_latency_ms": value},
+    }
+    with pytest.raises(ScenarioError, match="finite"):
+        parse_scenario(data)
+
+
+def test_reject_non_string_fault_kind() -> None:
+    data = {**VALID, "faults": [{
+        "kind": [], "start_second": 0, "end_second": 1, "value": 1
+    }]}
+    with pytest.raises(ScenarioError, match="kind"):
         parse_scenario(data)
