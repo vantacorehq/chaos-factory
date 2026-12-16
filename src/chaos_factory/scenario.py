@@ -52,6 +52,8 @@ def parse_scenario(data: Any) -> Scenario:
     rate = _integer(data["request_rate_per_second"], "request_rate_per_second", 1)
     if rate > 100_000:
         raise ScenarioError("request_rate_per_second must be <= 100000")
+    if duration * rate > 10_000_000:
+        raise ScenarioError("duration_seconds * request_rate_per_second must be <= 10000000")
 
     service_data = data["service"]
     if not isinstance(service_data, dict) or set(service_data) != {
