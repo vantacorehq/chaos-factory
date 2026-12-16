@@ -9,7 +9,7 @@ permissions:
   contents: read
 
 jobs:
-  quality:
+  python:
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -31,3 +31,56 @@ jobs:
         run: mypy src
       - name: Tests
         run: pytest --cov=chaos_factory --cov-report=term-missing --cov-fail-under=85
+
+  rust:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Test experiment core
+        run: cargo test --manifest-path crates/experiment-core/Cargo.toml
+
+  go:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.22"
+      - name: Test telemetry package
+        working-directory: go/telemetry
+        run: go test -race -cover ./...
+
+  native:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and test C model
+        run: |
+          cmake -S native/c -B build/c
+          cmake --build build/c --parallel
+          ctest --test-dir build/c --output-on-failure
+      - name: Build and test C++ workload
+        run: |
+          cmake -S native/cpp -B build/cpp
+          cmake --build build/cpp --parallel
+          ctest --test-dir build/cpp --output-on-failure
+      - name: CLI smoke test
+        run: ./build/cpp/cf-workload 100 80 0.1 42
+
+  typescript:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install TypeScript
+        working-directory: web
+        run: npm install --no-audit --no-fund
+      - name: Type check
+        working-directory: web
+        run: npm run typecheck
+      - name: Build viewer
+        working-directory: web
+        run: npm run build
