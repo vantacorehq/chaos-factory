@@ -43,3 +43,10 @@ def test_seed_validation() -> None:
         assert "seed" in str(exc)
     else:
         raise AssertionError("boolean seed must be rejected")
+
+
+def test_weighted_latency_percentile_avoids_request_expansion() -> None:
+    from chaos_factory.engine import _weighted_percentile
+
+    assert _weighted_percentile([(10.0, 95), (100.0, 5)], 0.95) == 10.0
+    assert _weighted_percentile([(10.0, 95), (100.0, 5)], 0.96) == 100.0
