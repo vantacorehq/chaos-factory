@@ -64,3 +64,27 @@ func TestRejectsTrailingJSON(t *testing.T) {
 		t.Fatal("expected trailing JSON error")
 	}
 }
+
+func TestDecodeReportChecksEnvelopeTotals(t *testing.T) {
+	input := `{"schema_version":1,"total_offered":20,"total_accepted":18,"total_dropped":2,"availability":0.9,"samples":[{"second":0,"offered":10,"accepted":8,"dropped":2,"latency_ms":20},{"second":1,"offered":10,"accepted":10,"dropped":0,"latency_ms":30}]}`
+	got, err := DecodeReport([]byte(input))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got.Offered != 20 || got.Accepted != 18 || got.Dropped != 2 {
+		t.Fatalf("unexpected summary: %+v", got)
+	}
+}
+
+func TestDecodeReportRejectsMismatchedEnvelope(t *testing.T) {
+	input := `{"schema_version":1,"total_offered":21,"total_accepted":18,"total_dropped":3,"availability":0.9,"samples":[{"second":0,"offered":10,"accepted":8,"dropped":2,"latency_ms":20},{"second":1,"offered":10,"accepted":10,"dropped":0,"latency_ms":30}]}`
+	if _, err := DecodeReport([]byte(input)); err == nil {
+		t.Fatal("expected envelope mismatch")
+	}
+}
+
+func TestDecodeReportRejectsUnsupportedSchema(t *testing.T) {
+	if _, err := DecodeReport([]byte(`{"schema_version":9}`)); err == nil {
+		t.Fatal("expected unsupported schema error")
+	}
+}
