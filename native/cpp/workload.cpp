@@ -1,5 +1,5 @@
+#include <cmath>
 #include <cstdint>
-#include <cstdlib>
 #include <iostream>
 #include <stdexcept>
 #include <string>
@@ -12,10 +12,16 @@ std::uint64_t next_random(std::uint64_t &state) {
     return state * 0x2545F4914F6CDD1DULL;
 }
 
-struct Result { std::uint64_t offered; std::uint64_t accepted; std::uint64_t dropped; };
+struct Result {
+    std::uint64_t offered;
+    std::uint64_t accepted;
+    std::uint64_t dropped;
+};
 
 Result simulate(std::uint64_t offered, std::uint64_t capacity, double loss, std::uint64_t seed) {
-    if (capacity == 0 || loss < 0.0 || loss > 1.0) throw std::invalid_argument("invalid simulation bounds");
+    if (capacity == 0 || !std::isfinite(loss) || loss < 0.0 || loss > 1.0) {
+        throw std::invalid_argument("invalid simulation bounds");
+    }
     std::uint64_t state = seed == 0 ? 0x9E3779B97F4A7C15ULL : seed;
     std::uint64_t random_loss = 0;
     for (std::uint64_t i = 0; i < offered; ++i) {
@@ -34,6 +40,9 @@ int main(int argc, char **argv) {
         return 2;
     }
     try {
+        for (int i = 1; i < argc; ++i) {
+            if (argv[i][0] == '-') throw std::invalid_argument("negative values are not supported");
+        }
         const auto offered = std::stoull(argv[1]);
         const auto capacity = std::stoull(argv[2]);
         const double loss = std::stod(argv[3]);
