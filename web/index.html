@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080b12">
+  <title>CHAOS FACTORY — Experiment Console</title>
+  <style>
+    :root{color-scheme:dark;font:16px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;background:#080b12;color:#e8edf7}
+    body{max-width:1000px;margin:0 auto;padding:3rem 1.25rem}
+    h1{letter-spacing:.04em;color:#83e1c1}label{display:inline-block;padding:.8rem 1rem;border:1px solid #38556a;border-radius:8px;cursor:pointer}
+    input{max-width:100%}dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:.8rem}
+    dl div{padding:1rem;background:#111927;border:1px solid #26394b;border-radius:8px}
+    dt{color:#91a4ba;font-size:.8rem}dd{margin:.4rem 0 0;font-size:1.25rem}
+    table{width:100%;border-collapse:collapse;margin-top:2rem}th,td{text-align:right;padding:.65rem;border-bottom:1px solid #26394b}
+    th:first-child,td:first-child{text-align:left}#report-output{overflow-x:auto;margin-top:2rem}
+  </style>
+</head>
+<body>
+  <p>VANTACORE / RESILIENCE ENGINEERING</p>
+  <h1>CHAOS FACTORY</h1>
+  <p>Load a locally generated experiment report. Files are parsed in your browser and are not uploaded.</p>
+  <label>Choose report JSON <input id="report-file" type="file" accept="application/json,.json"></label>
+  <main id="report-output" aria-live="polite"></main>
+  <script type="module" src="./dist/main.js"></script>
+</body>
+</html>
