@@ -25,49 +25,90 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
+function finiteNumber(value: unknown, field: string): number {
+  if (typeof value !== "number" || !Number.isFinite(value)) {
+    throw new Error(`Invalid report field: ${field}`);
+  }
+  return value;
+}
+
+function safeInteger(value: unknown, field: string): number {
+  const number = finiteNumber(value, field);
+  if (!Number.isSafeInteger(number)) throw new Error(`Invalid integer field: ${field}`);
+  return number;
+}
+
 export function parseReport(input: unknown): ExperimentReport {
   if (!isRecord(input)) throw new Error("Report must be a JSON object");
   if (input.schema_version !== 1) throw new Error("Unsupported report schema version");
-  if (!isRecord(input.scenario) || typeof input.scenario.name !== "string") {
+  if (!isRecord(input.scenario) || typeof input.scenario.name !== "string" ||
+      input.scenario.name.trim().length === 0) {
     throw new Error("Missing scenario name");
   }
 
-  const numeric = ["seed", "total_offered", "total_accepted", "total_dropped",
-    "availability", "mean_latency_ms", "p95_latency_ms", "resilience_score"] as const;
-  for (const key of numeric) {
-    if (typeof input[key] !== "number" || !Number.isFinite(input[key])) {
-      throw new Error(`Invalid report field: ${key}`);
-    }
-  }
-  if (!Array.isArray(input.samples) || !Array.isArray(input.events)) {
-    throw new Error("Report samples and events must be arrays");
-  }
-  const totalOffered = input.total_offered as number;
-  const totalAccepted = input.total_accepted as number;
-  const totalDropped = input.total_dropped as number;
-  if (totalAccepted + totalDropped !== totalOffered) {
+  safeInteger(input.seed, "seed");
+  const totalOffered = safeInteger(input.total_offered, "total_offered");
+  const totalAccepted = safeInteger(input.total_accepted, "total_accepted");
+  const totalDropped = safeInteger(input.total_dropped, "total_dropped");
+  const availability = finiteNumber(input.availability, "availability");
+  const meanLatency = finiteNumber(input.mean_latency_ms, "mean_latency_ms");
+  const p95Latency = finiteNumber(input.p95_latency_ms, "p95_latency_ms");
+  const score = finiteNumber(input.resilience_score, "resilience_score");
+
+  if (totalOffered < 0 || totalAccepted < 0 || totalDropped < 0 ||
+      totalAccepted > totalOffered || totalDropped !== totalOffered - totalAccepted) {
     throw new Error("Report request totals are inconsistent");
+  }
+  if (availability < 0 || availability > 1 || meanLatency < 0 || p95Latency < 0 ||
+      score < 0 || score > 100) {
+    throw new Error("Report metrics are outside supported ranges");
+  }
+  if (!Array.isArray(input.samples) || input.samples.length === 0 ||
+      !Array.isArray(input.events)) {
+    throw new Error("Report samples and events must be non-empty/valid arrays");
   }
 
   let previousSecond = -1;
+  let offeredSum = 0;
+  let acceptedSum = 0;
+  let droppedSum = 0;
   for (const [index, raw] of input.samples.entries()) {
     if (!isRecord(raw)) throw new Error(`Invalid sample at index ${index}`);
-    const values = ["second", "offered", "accepted", "dropped", "latency_ms"] as const;
-    for (const key of values) {
-      if (typeof raw[key] !== "number" || !Number.isFinite(raw[key])) {
-        throw new Error(`Invalid sample ${index} field: ${key}`);
-      }
-    }
-    const second = raw.second as number;
-    const offered = raw.offered as number;
-    const accepted = raw.accepted as number;
-    const dropped = raw.dropped as number;
-    const latency = raw.latency_ms as number;
-    if (second <= previousSecond || offered < 0 || accepted < 0 ||
-        dropped < 0 || accepted + dropped !== offered || latency < 0) {
+    const second = safeInteger(raw.second, `samples[${index}].second`);
+    const offered = safeInteger(raw.offered, `samples[${index}].offered`);
+    const accepted = safeInteger(raw.accepted, `samples[${index}].accepted`);
+    const dropped = safeInteger(raw.dropped, `samples[${index}].dropped`);
+    const latency = finiteNumber(raw.latency_ms, `samples[${index}].latency_ms`);
+    if (second <= previousSecond || offered < 0 || accepted < 0 || dropped < 0 ||
+        accepted > offered || dropped !== offered - accepted || latency < 0) {
       throw new Error(`Sample ${index} violates telemetry invariants`);
     }
     previousSecond = second;
+    offeredSum += offered;
+    acceptedSum += accepted;
+    droppedSum += dropped;
+    if (![offeredSum, acceptedSum, droppedSum].every(Number.isSafeInteger)) {
+      throw new Error("Sample totals exceed the safe integer range");
+    }
+  }
+  if (offeredSum !== totalOffered || acceptedSum !== totalAccepted ||
+      droppedSum !== totalDropped) {
+    throw new Error("Per-second samples do not match report totals");
+  }
+
+  for (const [index, raw] of input.events.entries()) {
+    if (!isRecord(raw)) throw new Error(`Invalid event at index ${index}`);
+    const second = safeInteger(raw.second, `events[${index}].second`);
+    const value = finiteNumber(raw.value, `events[${index}].value`);
+    if (second < 0 || typeof raw.kind !== "string" ||
+        !["latency", "request_loss", "capacity"].includes(raw.kind) || value < 0) {
+      throw new Error(`Event ${index} violates event invariants`);
+    }
+  }
+
+  const calculatedAvailability = totalOffered === 0 ? 1 : totalAccepted / totalOffered;
+  if (Math.abs(calculatedAvailability - availability) > 0.00001) {
+    throw new Error("Report availability does not match request totals");
   }
   return input as unknown as ExperimentReport;
 }
