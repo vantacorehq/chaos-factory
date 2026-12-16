@@ -3,10 +3,9 @@
 from __future__ import annotations
 
 import argparse
-import json
 import sys
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Sequence
 
 from chaos_factory.engine import replay_data, run_experiment
 from chaos_factory.reporting import format_summary, load_report, save_report
