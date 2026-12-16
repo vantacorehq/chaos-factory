@@ -1,0 +1,29 @@
+{
+  "name": "degraded-checkout",
+  "duration_seconds": 30,
+  "request_rate_per_second": 40,
+  "service": {
+    "capacity_per_second": 36,
+    "base_latency_ms": 42
+  },
+  "faults": [
+    {
+      "kind": "latency",
+      "start_second": 5,
+      "end_second": 15,
+      "value": 110
+    },
+    {
+      "kind": "request_loss",
+      "start_second": 10,
+      "end_second": 20,
+      "value": 0.06
+    },
+    {
+      "kind": "capacity",
+      "start_second": 14,
+      "end_second": 23,
+      "value": 0.55
+    }
+  ]
+}
