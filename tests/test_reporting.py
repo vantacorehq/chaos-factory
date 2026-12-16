@@ -71,6 +71,7 @@ def test_rejects_non_finite_metrics() -> None:
 
 def test_rejects_wrong_sample_duration() -> None:
     report = make_report()
+    report["samples"] = list(report["samples"])
     report["samples"].pop()
     with pytest.raises(ValueError, match="one entry per scenario second"):
         validate_report(report)
