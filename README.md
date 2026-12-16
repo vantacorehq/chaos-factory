@@ -1,5 +1,7 @@
 # CHAOS FACTORY
 
+[![CI](https://github.com/VantaCoreHQ/chaos-factory/actions/workflows/ci.yml/badge.svg)](https://github.com/VantaCoreHQ/chaos-factory/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE) [![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB.svg)](https://www.python.org/) [![Polyglot](https://img.shields.io/badge/Code-6%20languages-7C3AED.svg)](https://github.com/VantaCoreHQ/chaos-factory)
+
 **A polyglot resilience engineering lab. Deterministic experiments. Reproducible telemetry.**
 
 CHAOS FACTORY is a local-first chaos engineering platform built from six cooperating language modules. It models bounded faults against a simulated service, measures the resulting behavior, and produces replayable JSON reports.
@@ -17,7 +19,18 @@ CHAOS FACTORY is a local-first chaos engineering platform built from six coopera
 | Python | `src/chaos_factory` | Scenario validation, experiment orchestration, report persistence, replay, CLI |
 | TypeScript | `web` | Browser-based report viewer with schema and consistency checks |
 
-The modules have distinct, testable responsibilities; they are not language-labelled placeholders.
+The modules have distinct, testable responsibilities; they are not language-labelled placeholders. GitHub Linguist classification is configured in [`.gitattributes`](.gitattributes). View the detected language breakdown on the [Languages page](https://github.com/VantaCoreHQ/chaos-factory/languages).
+
+```mermaid
+flowchart LR
+    A[Scenario JSON] --> B[Python experiment engine]
+    B --> C[Replayable report JSON]
+    C --> D[Go telemetry validator]
+    C --> E[TypeScript browser console]
+    F[Rust deterministic primitives] --> B
+    G[C bounded queue model] --> B
+    H[C++ workload simulator] --> B
+```
 
 ## Python engine quick start
 
@@ -110,7 +123,15 @@ Supported fault kinds are `latency` (additional milliseconds), `request_loss` (p
 
 ## Quality gates
 
-GitHub Actions tests Python across 3.11–3.13 and separately compiles/tests Rust, Go, C, C++, and TypeScript. The CI workflow is the source of truth for supported build checks.
+Every push and pull request runs the full matrix:
+
+- **Python:** 3.11, 3.12, and 3.13; Ruff lint/format, strict mypy, pytest, and an 85% coverage floor.
+- **Rust:** formatting check, unit tests, and CLI execution.
+- **Go:** gofmt verification, race-enabled tests, and coverage.
+- **C and C++:** CMake builds, native tests, and executable smoke tests.
+- **TypeScript:** strict type checking, parser tests, and production compilation.
+
+The [CI workflow](.github/workflows/ci.yml) is the source of truth for supported build checks.
 
 ## Design principles
 
