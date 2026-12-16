@@ -17,7 +17,7 @@ A local-first, deterministic resilience lab. Run bounded failure simulations, in
 | Go | Strict telemetry validation and aggregation CLI |
 | TypeScript | Browser report viewer and JSON validation |
 
-GitHub's repository header displays only the **primary** language. The complete detected breakdown is on the [Languages page](https://github.com/VantaCoreHQ/chaos-factory/languages). Source files are real implementations; CI builds and tests each component.
+All six components contain executable source. The repository's language breakdown is shown in GitHub's **Languages** panel on the repository overview; it is not a separate project tab.
 
 ## Run
 
@@ -30,7 +30,7 @@ make check
 make demo
 ```
 
-Windows PowerShell activation: `.venv\\Scripts\\Activate.ps1`.
+Windows PowerShell activation: `.venv\Scripts\Activate.ps1`.
 
 - `make check` installs Python/TypeScript dependencies, then runs every language's tests and build checks.
 - `make demo` runs each executable and sends a real Python-generated report through the Go telemetry validator.
@@ -65,7 +65,7 @@ cd web && npm install && npm test
 
 ## Report format
 
-The Python engine writes JSON containing the scenario, seed, per-second samples, fault events and aggregate metrics. Go validates sample invariants and emits an independent summary. The TypeScript viewer opens reports locally in the browser; files are not uploaded.
+The Python engine writes JSON containing the scenario, seed, per-second samples, fault events and aggregate metrics. Go independently validates the complete report envelope and sample invariants, then emits an aggregate summary. The TypeScript viewer opens reports locally in the browser; files are not uploaded.
 
 ## License
 
