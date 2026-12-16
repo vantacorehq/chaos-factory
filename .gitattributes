@@ -1,7 +1,8 @@
-*.py linguist-detectable=true
-*.rs linguist-detectable=true
-*.c linguist-detectable=true
-*.h linguist-detectable=true
-*.cpp linguist-detectable=true
-*.go linguist-detectable=true
-*.ts linguist-detectable=true
+# Explicit GitHub Linguist classification and language-statistics inclusion.
+*.py linguist-language=Python linguist-detectable=true
+*.rs linguist-language=Rust linguist-detectable=true
+*.c linguist-language=C linguist-detectable=true
+*.h linguist-language=C linguist-detectable=true
+*.cpp linguist-language=C++ linguist-detectable=true
+*.go linguist-language=Go linguist-detectable=true
+*.ts linguist-language=TypeScript linguist-detectable=true
