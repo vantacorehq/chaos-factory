@@ -7,7 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"math"
-	"strconv"
+	"io"
 )
 
 type Sample struct {
@@ -35,8 +35,12 @@ func Decode(data []byte) ([]Sample, error) {
 	if err := decoder.Decode(&rawSamples); err != nil {
 		return nil, fmt.Errorf("decode telemetry: %w", err)
 	}
-	if decoder.Decode(new(any)) == nil {
-		return nil, errors.New("telemetry contains trailing JSON data")
+	var extra any
+	if err := decoder.Decode(&extra); err != io.EOF {
+		if err == nil {
+			return nil, errors.New("telemetry contains trailing JSON data")
+		}
+		return nil, fmt.Errorf("decode trailing telemetry data: %w", err)
 	}
 	if len(rawSamples) == 0 {
 		return nil, errors.New("telemetry must contain at least one sample")
@@ -79,17 +83,14 @@ func Aggregate(samples []Sample) (Summary, error) {
 	if len(samples) == 0 {
 		return Summary{}, errors.New("cannot aggregate empty telemetry")
 	}
-	maxInt, err := strconv.ParseInt("9223372036854775807", 10, 64)
-	if err != nil {
-		return Summary{}, err
-	}
+	maxInt := int(^uint(0) >> 1)
 	var result Summary
 	result.SampleCount = len(samples)
 	latencyTotal := 0.0
 	for _, sample := range samples {
-		if sample.Offered > int(maxInt)-result.Offered ||
-			sample.Accepted > int(maxInt)-result.Accepted ||
-			sample.Dropped > int(maxInt)-result.Dropped {
+		if sample.Offered > maxInt-result.Offered ||
+			sample.Accepted > maxInt-result.Accepted ||
+			sample.Dropped > maxInt-result.Dropped {
 			return Summary{}, errors.New("telemetry totals exceed supported integer range")
 		}
 		result.Offered += sample.Offered
