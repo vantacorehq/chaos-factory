@@ -75,7 +75,10 @@ def main(argv: Sequence[str] | None = None) -> int:
                 f"Runs: {result['runs']} "
                 f"(seeds {result['seed_start']}..{result['seed_end']})"
             )
-            print("Metric                  MIN        MEAN      MEDIAN        P95        MAX       STDDEV")
+            print(
+                "Metric                  MIN        MEAN      MEDIAN        "
+                "P95        MAX       STDDEV"
+            )
             for metric, stats in result["metrics"].items():
                 print(
                     f"{metric:22} {stats['min']:10.3f} {stats['mean']:11.3f} "
