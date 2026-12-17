@@ -94,3 +94,25 @@ jobs:
       - name: Test report parser and build viewer
         working-directory: web
         run: npm test
+
+  readme-demo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install engine and renderer
+        run: python -m pip install -e . pillow
+      - name: Render and validate README animation
+        run: python scripts/render_readme_demo.py
+      - name: Verify animated asset
+        run: |
+          python - <<'PY'
+          from PIL import Image
+          image = Image.open("docs/chaos-factory-demo.gif")
+          assert image.format == "GIF"
+          assert image.n_frames >= 30
+          assert image.size == (960, 540)
+          print(f"GIF valid: {image.n_frames} frames at {image.size}")
+          PY
