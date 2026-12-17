@@ -4,6 +4,8 @@
 
 A local-first, deterministic resilience lab. Run deterministic fault-injection experiments, inspect telemetry, and replay experiments from JSON reports.
 
+![CHAOS FACTORY animated experiment walkthrough](docs/chaos-factory-demo.gif)
+
 **Safety:** simulation only. No external hosts, production services, or networks are contacted.
 
 ## Languages
