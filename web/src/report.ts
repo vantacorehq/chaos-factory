@@ -201,7 +201,7 @@ export function renderReport(report: ExperimentReport, root: HTMLElement): void 
   heading.textContent = report.scenario.name;
   const metadata = document.createElement("p");
   metadata.className = "muted";
-  metadata.textContent = `Deterministic replay · seed ${report.seed} · ${report.samples.length} seconds`;
+  metadata.textContent = `Replay seed ${report.seed} · ${report.samples.length} seconds`;
 
   const metrics = document.createElement("dl");
   const entries: Array<[string, string]> = [
