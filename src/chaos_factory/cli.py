@@ -71,10 +71,8 @@ def main(argv: Sequence[str] | None = None) -> int:
                 json.dumps(result, indent=2, sort_keys=True) + "\n", encoding="utf-8"
             )
             print(f"Scenario: {scenario.name}")
-            print(
-                f"Runs: {result['runs']} "
-                f"(seeds {result['seed_start']}..{result['seed_end']})"
-            )
+            print(f"Runs: {result['runs']}")
+            print(f"Seed range: {result['seed_start']}..{result['seed_end']}")
             print(
                 "Metric                  MIN        MEAN      MEDIAN        "
                 "P95        MAX       STDDEV"
