@@ -68,7 +68,7 @@ cd web && npm install && npm test
 
 ## Report format
 
-The Python engine writes JSON containing the scenario, seed, per-second samples, fault events and aggregate metrics. The `sweep` command runs a bounded contiguous seed range (1–1,000 runs) and reports min/mean/median/P95/max plus population standard deviation for availability, latency, dropped requests and resilience score. The sweep is deterministic and emits a separate JSON artifact. Go independently validates the complete report envelope and sample invariants, then emits an aggregate summary. The TypeScript viewer opens reports locally in the browser; files are not uploaded.
+The Python engine writes JSON containing the scenario, seed, per-second samples, fault events and aggregate metrics. The `sweep` command runs a bounded contiguous seed range (1–1,000 runs) and reports min/mean/median/P95/max plus population standard deviation for availability, latency, dropped requests and resilience score. A 20-million-request aggregate work budget prevents accidental oversized sweeps. The sweep is deterministic and emits a separate JSON artifact. Go independently validates the complete report envelope and sample invariants, then emits an aggregate summary. The TypeScript viewer opens reports locally in the browser; files are not uploaded.
 
 ## License
 
