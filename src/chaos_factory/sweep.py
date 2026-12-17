@@ -32,7 +32,7 @@ def _quantile(values: list[float], probability: float) -> float:
 
 
 def run_sweep(scenario: Scenario, seed: int, runs: int) -> dict[str, Any]:
-    """Run a bounded, reproducible seed range and summarize metric distributions."""
+    """Run a reproducible seed range and summarize metric distributions."""
     if isinstance(seed, bool) or not isinstance(seed, int):
         raise ValueError("seed must be an integer")
     if not -(2**63) <= seed < 2**63:
@@ -43,7 +43,7 @@ def run_sweep(scenario: Scenario, seed: int, runs: int) -> dict[str, Any]:
         raise ValueError("seed range exceeds the signed 64-bit integer limit")
     total_requests = scenario.duration_seconds * scenario.request_rate_per_second * runs
     if total_requests > 20_000_000:
-        raise ValueError("sweep exceeds the 20000000-request aggregate work budget")
+        raise ValueError("sweep exceeds the 20000000-request execution envelope")
 
     values: dict[str, list[float]] = {metric: [] for metric in _METRICS}
     for offset in range(runs):
