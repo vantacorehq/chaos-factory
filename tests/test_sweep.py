@@ -53,15 +53,15 @@ def test_sweep_rejects_invalid_bounds(seed, runs, message: str) -> None:
         run_sweep(parse_scenario(SCENARIO), seed, runs)
 
 
-def test_sweep_enforces_aggregate_work_budget() -> None:
+def test_sweep_enforces_execution_envelope() -> None:
     large = parse_scenario(
         {
-            "name": "bounded-sweep",
+            "name": "execution-envelope-check",
             "duration_seconds": 3600,
             "request_rate_per_second": 100,
             "service": {"capacity_per_second": 100, "base_latency_ms": 5},
             "faults": [],
         }
     )
-    with pytest.raises(ValueError, match="aggregate work budget"):
+    with pytest.raises(ValueError, match="execution envelope"):
         run_sweep(large, 1, 100)
