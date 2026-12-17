@@ -41,6 +41,9 @@ def run_sweep(scenario: Scenario, seed: int, runs: int) -> dict[str, Any]:
         raise ValueError(f"runs must be an integer between 1 and {_MAX_RUNS}")
     if seed + runs - 1 >= 2**63:
         raise ValueError("seed range exceeds the signed 64-bit integer limit")
+    total_requests = scenario.duration_seconds * scenario.request_rate_per_second * runs
+    if total_requests > 20_000_000:
+        raise ValueError("sweep exceeds the 20000000-request aggregate work budget")
 
     values: dict[str, list[float]] = {metric: [] for metric in _METRICS}
     for offset in range(runs):
