@@ -1,4 +1,4 @@
-.PHONY: check demo check-python check-rust check-go check-native check-typescript
+.PHONY: check demo readme-demo check-python check-rust check-go check-native check-typescript
 
 PYTHON ?= python
 CMAKE ?= cmake
@@ -41,6 +41,10 @@ web:
 	cd web && $(NPM) install --no-audit --no-fund
 	cd web && $(NPM) run build
 	cd web && $(PYTHON) -m http.server 8000
+
+readme-demo:
+	$(PYTHON) -m pip install pillow
+	$(PYTHON) scripts/render_readme_demo.py
 
 demo:
 	mkdir -p build
