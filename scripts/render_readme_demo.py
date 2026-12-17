@@ -96,13 +96,13 @@ def render(report: object, progress: float, stage: int, cursor: bool) -> Image.I
     samples = report.samples
     count = max(2, min(len(samples), int(len(samples) * progress)))
     visible_samples = samples[:count]
-    max_value = max(1, max(sample.offered for sample in samples))
+    max_value = max(1, max(sample["offered"] for sample in samples))
 
     def points(key: str) -> list[tuple[float, float]]:
         result = []
         for i, sample in enumerate(visible_samples):
             x = chart[0] + i * (chart[2] - chart[0]) / max(1, len(samples) - 1)
-            y = chart[3] - getattr(sample, key) / max_value * (chart[3] - chart[1])
+            y = chart[3] - sample[key] / max_value * (chart[3] - chart[1])
             result.append((x, y))
         return result
 
