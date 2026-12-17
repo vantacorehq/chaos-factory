@@ -8,9 +8,7 @@ SCENARIO = {
     "duration_seconds": 4,
     "request_rate_per_second": 12,
     "service": {"capacity_per_second": 10, "base_latency_ms": 20},
-    "faults": [
-        {"kind": "request_loss", "start_second": 1, "end_second": 3, "value": 0.2}
-    ],
+    "faults": [{"kind": "request_loss", "start_second": 1, "end_second": 3, "value": 0.2}],
 }
 
 
@@ -23,7 +21,12 @@ def test_sweep_is_reproducible_and_reports_distribution_statistics() -> None:
     assert first["seed_start"] == 100
     assert first["seed_end"] == 111
     assert set(first["metrics"]["availability"]) == {
-        "min", "mean", "median", "p95", "max", "population_stddev"
+        "min",
+        "mean",
+        "median",
+        "p95",
+        "max",
+        "population_stddev",
     }
 
 
@@ -51,12 +54,14 @@ def test_sweep_rejects_invalid_bounds(seed, runs, message: str) -> None:
 
 
 def test_sweep_enforces_aggregate_work_budget() -> None:
-    large = parse_scenario({
-        "name": "bounded-sweep",
-        "duration_seconds": 3600,
-        "request_rate_per_second": 100,
-        "service": {"capacity_per_second": 100, "base_latency_ms": 5},
-        "faults": [],
-    })
+    large = parse_scenario(
+        {
+            "name": "bounded-sweep",
+            "duration_seconds": 3600,
+            "request_rate_per_second": 100,
+            "service": {"capacity_per_second": 100, "base_latency_ms": 5},
+            "faults": [],
+        }
+    )
     with pytest.raises(ValueError, match="aggregate work budget"):
         run_sweep(large, 1, 100)
