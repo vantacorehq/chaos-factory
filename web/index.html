@@ -9,11 +9,23 @@
     :root{color-scheme:dark;font:16px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;background:#080b12;color:#e8edf7}
     body{max-width:1000px;margin:0 auto;padding:3rem 1.25rem}
     h1{letter-spacing:.04em;color:#83e1c1}label{display:inline-block;padding:.8rem 1rem;border:1px solid #38556a;border-radius:8px;cursor:pointer}
-    input{max-width:100%}dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:.8rem}
-    dl div{padding:1rem;background:#111927;border:1px solid #26394b;border-radius:8px}
+    input{max-width:100%}dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:.8rem}
     dt{color:#91a4ba;font-size:.8rem}dd{margin:.4rem 0 0;font-size:1.25rem}
-    table{width:100%;border-collapse:collapse;margin-top:2rem}th,td{text-align:right;padding:.65rem;border-bottom:1px solid #26394b}
+    table{width:100%;border-collapse:collapse;margin-top:1rem}th,td{text-align:right;padding:.65rem;border-bottom:1px solid #26394b}
     th:first-child,td:first-child{text-align:left}#report-output{overflow-x:auto;margin-top:2rem}
+    .report-heading{margin-bottom:1.5rem}.report-heading h1{font-size:clamp(1.7rem,4vw,2.6rem);margin-bottom:.25rem}
+    .muted{color:#91a4ba}.panel,.metric-card{background:#101824;border:1px solid #26394b;border-radius:12px}
+    .panel{padding:1.2rem;margin:1rem 0;overflow:hidden}.panel h2{font-size:1rem;letter-spacing:.04em}
+    .metric-card{padding:1rem}.metric-card dd{font-size:1.35rem;font-weight:700;color:#e8edf7}
+    .traffic-chart{width:100%;height:auto;display:block;overflow:visible}
+    .chart-grid{stroke:#26394b;stroke-width:1;stroke-dasharray:4 7}
+    .chart-label{fill:#91a4ba;font-size:13px}.chart-line{stroke-width:3;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+    .series-offered{stroke:#78a9ff}.series-accepted{stroke:#83e1c1}.series-dropped{stroke:#ff9a76}
+    .chart-legend{display:flex;flex-wrap:wrap;gap:1.2rem;padding:.5rem 0;color:#b8c6d8}
+    .legend-entry{display:flex;align-items:center;gap:.5rem}.legend-entry i{display:inline-block;width:18px;height:3px;border-radius:2px}
+    .event-list{display:grid;gap:.55rem;padding-left:1.5rem;color:#c8d4e4}
+    .event-list li{padding:.45rem .6rem;border-left:2px solid #ff9a76;background:#141f2d}
+    @media(max-width:600px){body{padding:1.25rem .8rem}.panel{padding:.8rem}th,td{padding:.45rem;font-size:.82rem}}
   </style>
 </head>
 <body>
