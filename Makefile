@@ -11,7 +11,7 @@ check: check-python check-rust check-go check-native check-typescript
 check-python:
 	$(PYTHON) -m pip install -e ".[dev]"
 	ruff check .
-	ruff format --check src/chaos_factory/cli.py src/chaos_factory/scenario.py tests/test_cli.py tests/test_scenario.py
+	ruff format --check src/chaos_factory/cli.py src/chaos_factory/scenario.py src/chaos_factory/sweep.py tests/test_cli.py tests/test_scenario.py tests/test_sweep.py
 	mypy src
 	pytest --cov=chaos_factory --cov-report=term-missing --cov-fail-under=85
 
@@ -46,6 +46,7 @@ demo:
 	mkdir -p build
 	$(PYTHON) -m pip install -e .
 	chaos-factory run examples/degraded-checkout.json --seed 42 --output build/demo-report.json
+	chaos-factory sweep examples/degraded-checkout.json --seed 42 --runs 100 --output build/demo-sweep.json
 	$(CARGO) run --quiet --manifest-path crates/experiment-core/Cargo.toml -- 30 5 15 42
 	$(CMAKE) -S native/c -B build/c
 	$(CMAKE) --build build/c --parallel
