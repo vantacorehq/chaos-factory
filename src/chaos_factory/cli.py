@@ -68,7 +68,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             result = run_sweep(scenario, args.seed, args.runs)
             args.output.parent.mkdir(parents=True, exist_ok=True)
             args.output.write_text(
-                json.dumps(result, indent=2, sort_keys=True) + "\\n", encoding="utf-8"
+                json.dumps(result, indent=2, sort_keys=True) + "\n", encoding="utf-8"
             )
             print(f"Scenario: {scenario.name}")
             print(f"Runs: {result['runs']} (seeds {result['seed_start']}..{result['seed_end']})")
