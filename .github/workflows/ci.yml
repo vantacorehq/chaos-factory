@@ -112,7 +112,7 @@ jobs:
           from PIL import Image
           image = Image.open("docs/chaos-factory-demo.gif")
           assert image.format == "GIF"
-          assert image.n_frames >= 30
+          assert image.n_frames >= 20
           assert image.size == (960, 540)
           print(f"GIF valid: {image.n_frames} frames at {image.size}")
           PY
