@@ -45,9 +45,10 @@ def test_sweep_command_writes_distribution_report(tmp_path, capsys) -> None:
     scenario = tmp_path / "scenario.json"
     output = tmp_path / "nested" / "sweep.json"
     scenario.write_text(json.dumps(SCENARIO), encoding="utf-8")
-    assert main([
-        "sweep", str(scenario), "--seed", "30", "--runs", "8", "--output", str(output)
-    ]) == 0
+    assert (
+        main(["sweep", str(scenario), "--seed", "30", "--runs", "8", "--output", str(output)])
+        == 0
+    )
     result = json.loads(output.read_text(encoding="utf-8"))
     assert result["runs"] == 8
     assert result["seed_start"] == 30
