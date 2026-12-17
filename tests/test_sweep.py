@@ -48,3 +48,15 @@ def test_sweep_is_sensitive_to_seed_range() -> None:
 def test_sweep_rejects_invalid_bounds(seed, runs, message: str) -> None:
     with pytest.raises(ValueError, match=message):
         run_sweep(parse_scenario(SCENARIO), seed, runs)
+
+
+def test_sweep_enforces_aggregate_work_budget() -> None:
+    large = parse_scenario({
+        "name": "bounded-sweep",
+        "duration_seconds": 3600,
+        "request_rate_per_second": 100,
+        "service": {"capacity_per_second": 100, "base_latency_ms": 5},
+        "faults": [],
+    })
+    with pytest.raises(ValueError, match="aggregate work budget"):
+        run_sweep(large, 1, 100)
