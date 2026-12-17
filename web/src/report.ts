@@ -113,10 +113,96 @@ export function parseReport(input: unknown): ExperimentReport {
   return input as unknown as ExperimentReport;
 }
 
+function svgElement<K extends keyof SVGElementTagNameMap>(
+  name: K,
+  attributes: Record<string, string> = {}
+): SVGElementTagNameMap[K] {
+  const element = document.createElementNS("http://www.w3.org/2000/svg", name);
+  for (const [key, value] of Object.entries(attributes)) element.setAttribute(key, value);
+  return element;
+}
+
+function appendTrafficChart(report: ExperimentReport, root: HTMLElement): void {
+  const section = document.createElement("section");
+  section.className = "panel chart-panel";
+  const heading = document.createElement("h2");
+  heading.textContent = "Request throughput";
+  const description = document.createElement("p");
+  description.className = "muted";
+  description.textContent = "Per-second offered, accepted and dropped requests.";
+  const svg = svgElement("svg", {
+    viewBox: "0 0 960 340",
+    role: "img",
+    "aria-label": "Line chart of offered, accepted and dropped requests per second"
+  });
+  svg.classList.add("traffic-chart");
+
+  const left = 64;
+  const top = 24;
+  const width = 864;
+  const height = 250;
+  const maxValue = Math.max(1, ...report.samples.map(sample => sample.offered));
+  const x = (index: number): number =>
+    left + (report.samples.length === 1 ? width / 2 : index * width / (report.samples.length - 1));
+  const y = (value: number): number => top + height - value / maxValue * height;
+
+  for (let tick = 0; tick <= 4; tick += 1) {
+    const value = maxValue * tick / 4;
+    const line = svgElement("line", {
+      x1: String(left), x2: String(left + width), y1: String(y(value)), y2: String(y(value)),
+      class: "chart-grid"
+    });
+    const label = svgElement("text", {
+      x: String(left - 12), y: String(y(value) + 5), "text-anchor": "end", class: "chart-label"
+    });
+    label.textContent = String(Math.round(value));
+    svg.append(line, label);
+  }
+
+  const series = [
+    { key: "offered", label: "Offered", className: "series-offered" },
+    { key: "accepted", label: "Accepted", className: "series-accepted" },
+    { key: "dropped", label: "Dropped", className: "series-dropped" }
+  ] as const;
+  for (const item of series) {
+    const path = report.samples.map((sample, index) =>
+      `${index === 0 ? "M" : "L"} ${x(index).toFixed(2)} ${y(sample[item.key]).toFixed(2)}`
+    ).join(" ");
+    svg.append(svgElement("path", {
+      d: path, class: `chart-line ${item.className}`, fill: "none"
+    }));
+  }
+
+  const xAxis = svgElement("text", {
+    x: String(left + width / 2), y: "326", "text-anchor": "middle", class: "chart-label"
+  });
+  xAxis.textContent = "Elapsed time (seconds)";
+  svg.append(xAxis);
+
+  const legend = document.createElement("div");
+  legend.className = "chart-legend";
+  for (const item of series) {
+    const entry = document.createElement("span");
+    entry.className = "legend-entry";
+    const marker = document.createElement("i");
+    marker.className = item.className;
+    const label = document.createElement("span");
+    label.textContent = item.label;
+    entry.append(marker, label);
+    legend.append(entry);
+  }
+  section.append(heading, description, svg, legend);
+  root.append(section);
+}
+
 export function renderReport(report: ExperimentReport, root: HTMLElement): void {
   root.replaceChildren();
   const heading = document.createElement("h1");
   heading.textContent = report.scenario.name;
+  const metadata = document.createElement("p");
+  metadata.className = "muted";
+  metadata.textContent = `Deterministic replay · seed ${report.seed} · ${report.samples.length} seconds`;
+
   const metrics = document.createElement("dl");
   const entries: Array<[string, string]> = [
     ["Resilience score", `${report.resilience_score.toFixed(2)} / 100`],
@@ -124,16 +210,29 @@ export function renderReport(report: ExperimentReport, root: HTMLElement): void 
     ["Accepted requests", String(report.total_accepted)],
     ["Dropped requests", String(report.total_dropped)],
     ["Mean latency", `${report.mean_latency_ms.toFixed(2)} ms`],
-    ["P95 latency", `${report.p95_latency_ms.toFixed(2)} ms`],
-    ["Replay seed", String(report.seed)]
+    ["P95 latency", `${report.p95_latency_ms.toFixed(2)} ms`]
   ];
   for (const [label, value] of entries) {
+    const card = document.createElement("div");
+    card.className = "metric-card";
     const term = document.createElement("dt");
     term.textContent = label;
     const detail = document.createElement("dd");
     detail.textContent = value;
-    metrics.append(term, detail);
+    card.append(term, detail);
+    metrics.append(card);
   }
+
+  const intro = document.createElement("section");
+  intro.className = "report-heading";
+  intro.append(heading, metadata, metrics);
+  root.append(intro);
+  appendTrafficChart(report, root);
+
+  const tablePanel = document.createElement("section");
+  tablePanel.className = "panel";
+  const tableHeading = document.createElement("h2");
+  tableHeading.textContent = "Per-second telemetry";
   const table = document.createElement("table");
   const header = document.createElement("tr");
   for (const label of ["Second", "Offered", "Accepted", "Dropped", "Latency (ms)"]) {
@@ -141,17 +240,43 @@ export function renderReport(report: ExperimentReport, root: HTMLElement): void 
     cell.textContent = label;
     header.append(cell);
   }
-  table.append(header);
+  const thead = document.createElement("thead");
+  thead.append(header);
+  const tbody = document.createElement("tbody");
   for (const sample of report.samples) {
     const row = document.createElement("tr");
-    for (const value of [sample.second, sample.offered, sample.accepted, sample.dropped, sample.latency_ms]) {
+    for (const value of [
+      sample.second, sample.offered, sample.accepted, sample.dropped, sample.latency_ms
+    ]) {
       const cell = document.createElement("td");
       cell.textContent = String(value);
       row.append(cell);
     }
-    table.append(row);
+    tbody.append(row);
   }
-  root.append(heading, metrics, table);
+  table.append(thead, tbody);
+  tablePanel.append(tableHeading, table);
+  root.append(tablePanel);
+
+  const eventPanel = document.createElement("section");
+  eventPanel.className = "panel";
+  const eventHeading = document.createElement("h2");
+  eventHeading.textContent = `Fault event log · ${report.events.length}`;
+  const eventList = document.createElement("ol");
+  eventList.className = "event-list";
+  if (report.events.length === 0) {
+    const empty = document.createElement("li");
+    empty.textContent = "No injected faults in this experiment.";
+    eventList.append(empty);
+  } else {
+    for (const event of report.events) {
+      const item = document.createElement("li");
+      item.textContent = `T+${event.second}s · ${event.kind} · ${event.value}`;
+      eventList.append(item);
+    }
+  }
+  eventPanel.append(eventHeading, eventList);
+  root.append(eventPanel);
 }
 
 export function attachFileInput(input: HTMLInputElement, root: HTMLElement): void {
