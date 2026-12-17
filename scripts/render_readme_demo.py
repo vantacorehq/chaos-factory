@@ -116,7 +116,6 @@ def render(report: object, progress: float, stage: int, cursor: bool) -> Image.I
 
     rounded(draw, (642, 333, 928, 508), PANEL, GRID)
     label(draw, (662, 349), "FAULT INJECTION", 13, MUTED, True)
-    events = report.events
     rows = [
         ("LATENCY", "elevated response time", ORANGE),
         ("REQUEST LOSS", "partial request loss", RED),
@@ -141,7 +140,7 @@ def main() -> None:
     # Reveal the command, then the measured dashboard, and hold the completed result.
     for step in range(24):
         frames.append(render(report, step / 23, 0, step % 2 == 0))
-    for step in range(1, 19):
+    for _step in range(1, 19):
         frames.append(render(report, 1.0, 1, False))
     frames[0].save(
         OUTPUT,
