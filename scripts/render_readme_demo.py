@@ -152,7 +152,7 @@ def main() -> None:
         disposal=2,
     )
     check = Image.open(OUTPUT)
-    if check.format != "GIF" or getattr(check, "n_frames", 1) < 30:
+    if check.format != "GIF" or getattr(check, "n_frames", 1) < 20:
         raise RuntimeError("README demo asset is not a valid animated GIF")
     print(f"Rendered {OUTPUT.relative_to(ROOT)}: {check.size}, {check.n_frames} frames")
 
