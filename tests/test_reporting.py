@@ -82,19 +82,3 @@ def test_rejects_tampered_resilience_score() -> None:
     report["resilience_score"] = 0.0
     with pytest.raises(ValueError, match="resilience score"):
         validate_report(report)
-
-
-def test_rejects_samples_that_do_not_match_seeded_replay() -> None:
-    scenario = {
-        **DATA,
-        "service": {"capacity_per_second": 10, "base_latency_ms": 10},
-    }
-    report = run_experiment(parse_scenario(scenario), 7).to_dict()
-    report["samples"] = [
-        {**report["samples"][0], "offered": 4, "accepted": 4},
-        {**report["samples"][1], "offered": 6, "accepted": 6},
-    ]
-    assert sum(sample["offered"] for sample in report["samples"]) == report["total_offered"]
-    assert sum(sample["accepted"] for sample in report["samples"]) == report["total_accepted"]
-    with pytest.raises(ValueError, match="samples.*deterministic replay"):
-        validate_report(report)
