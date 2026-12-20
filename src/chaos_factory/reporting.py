@@ -74,7 +74,7 @@ def validate_report(report: Any) -> dict[str, Any]:
     availability = number("availability", 0.0, 1.0)
     mean_latency = number("mean_latency_ms")
     p95_latency = number("p95_latency_ms")
-    number("resilience_score", 0.0, 100.0)
+    resilience_score = number("resilience_score", 0.0, 100.0)
 
     samples = report["samples"]
     if not isinstance(samples, (list, tuple)) or len(samples) != scenario.duration_seconds:
@@ -121,6 +121,10 @@ def validate_report(report: Any) -> dict[str, Any]:
     )
     if not math.isclose(mean_latency, calculated_mean, rel_tol=0.0, abs_tol=0.002):
         raise ValueError("report mean latency does not match per-second samples")
+    latency_factor = min(1.0, scenario.service.base_latency_ms / max(mean_latency, 0.1))
+    calculated_score = round(max(0.0, min(100.0, availability * 80 + latency_factor * 20)), 2)
+    if not math.isclose(resilience_score, calculated_score, rel_tol=0.0, abs_tol=1e-9):
+        raise ValueError("report resilience score does not match availability and latency")
 
     rank = max(1, math.ceil(accepted * 0.95)) if accepted else 0
     cumulative = 0
