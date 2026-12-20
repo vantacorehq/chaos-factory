@@ -69,7 +69,10 @@ def run_experiment(scenario: Scenario, seed: int) -> ExperimentReport:
         if total_accepted else 0.0
     )
     p95 = _weighted_percentile(weighted_latencies, 0.95)
-    latency_factor = min(1.0, scenario.service.base_latency_ms / max(mean_latency, 0.1))
+    reported_mean_latency = round(mean_latency, 3)
+    latency_factor = min(
+        1.0, scenario.service.base_latency_ms / max(reported_mean_latency, 0.1)
+    )
     score = round(max(0.0, min(100.0, availability * 80 + latency_factor * 20)), 2)
 
     return ExperimentReport(
@@ -82,7 +85,7 @@ def run_experiment(scenario: Scenario, seed: int) -> ExperimentReport:
         total_accepted=total_accepted,
         total_dropped=total_dropped,
         availability=round(availability, 6),
-        mean_latency_ms=round(mean_latency, 3),
+        mean_latency_ms=reported_mean_latency,
         p95_latency_ms=p95,
         resilience_score=score,
         samples=tuple({
