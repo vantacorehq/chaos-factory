@@ -1,5 +1,9 @@
 # CHAOS FACTORY
 
+<p align="center">
+  <img src="docs/architecture.svg" alt="Deterministic resilience experiment" width="100%">
+</p>
+
 [![CI](https://github.com/VantaCoreHQ/chaos-factory/actions/workflows/ci.yml/badge.svg)](https://github.com/VantaCoreHQ/chaos-factory/actions/workflows/ci.yml) [![MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 A local-first, deterministic resilience lab. Run deterministic fault-injection experiments, inspect telemetry, and replay experiments from JSON reports.
