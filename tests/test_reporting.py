@@ -75,3 +75,10 @@ def test_rejects_wrong_sample_duration() -> None:
     report["samples"].pop()
     with pytest.raises(ValueError, match="one entry per scenario second"):
         validate_report(report)
+
+
+def test_rejects_tampered_resilience_score() -> None:
+    report = make_report()
+    report["resilience_score"] = 0.0
+    with pytest.raises(ValueError, match="resilience score"):
+        validate_report(report)
