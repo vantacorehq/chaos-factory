@@ -60,6 +60,7 @@ def run_sweep(scenario: Scenario, seed: int, runs: int) -> dict[str, Any]:
             "mean": round(mean, 6),
             "median": _quantile(samples, 0.5),
             "p95": _quantile(samples, 0.95),
+            "p99": _quantile(samples, 0.99),
             "max": round(max(samples), 6),
             "population_stddev": round(math.sqrt(variance), 6),
         }
