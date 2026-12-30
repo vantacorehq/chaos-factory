@@ -25,6 +25,7 @@ def test_sweep_is_reproducible_and_reports_distribution_statistics() -> None:
         "mean",
         "median",
         "p95",
+        "p99",
         "max",
         "population_stddev",
     }
