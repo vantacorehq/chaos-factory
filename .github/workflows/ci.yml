@@ -31,6 +31,16 @@ jobs:
         run: mypy src
       - name: Tests
         run: pytest --cov=chaos_factory --cov-report=term-missing --cov-fail-under=85
+      - name: Run deterministic sweep throughput and latency benchmark
+        if: matrix.python-version == '3.12'
+        run: python bench_sweep.py | tee chaos-factory-benchmark.txt
+      - name: Upload sweep benchmark measurements
+        if: matrix.python-version == '3.12'
+        uses: actions/upload-artifact@v4
+        with:
+          name: chaos-factory-benchmarks
+          path: chaos-factory-benchmark.txt
+          retention-days: 30
 
   rust:
     runs-on: ubuntu-latest
