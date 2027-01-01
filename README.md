@@ -1,5 +1,7 @@
 # CHAOS FACTORY
 
+[![CI](https://github.com/vantacorehq/chaos-factory/actions/workflows/ci.yml/badge.svg)](https://github.com/vantacorehq/chaos-factory/actions/workflows/ci.yml) ![Languages: 6](https://img.shields.io/badge/Languages-6-5D4F85) ![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white) ![License: MIT](https://img.shields.io/badge/License-MIT-8A7BDA)
+
 <p align="center">
   <img src="docs/architecture.svg" alt="Deterministic resilience experiment" width="100%">
 </p>
